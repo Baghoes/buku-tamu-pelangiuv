@@ -54,6 +54,7 @@
       border-radius: 10px;
       font-size: 14px;
       outline: none;
+      background: #ffffff;
       transition: border-color 0.2s;
     }
     input:focus, textarea:focus, select:focus {
@@ -138,11 +139,20 @@
     <!-- 1. VIEW CHECK-IN -->
     <div id="view-checkin" style="display:none;">
       <form id="checkinForm">
+        <label for="kategori">Kategori *</label>
+        <select id="kategori" name="Kategori" required>
+          <option value="Tamu / Meeting">Tamu / Meeting</option>
+          <option value="Vendor / Supplier">Vendor / Supplier</option>
+          <option value="Kurir / Ekspedisi">Kurir / Ekspedisi</option>
+          <option value="Interview / Pelamar">Interview / Pelamar</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+
         <label for="nama">Nama Lengkap *</label>
         <input type="text" id="nama" name="Nama" placeholder="Contoh: Budi Santoso" required />
 
         <label for="instansi">Asal Perusahaan / Instansi *</label>
-        <input type="text" id="instansi" name="Instansi" placeholder="Contoh: PT Maju Jaya" required />
+        <input type="text" id="instansi" name="Instansi" placeholder="Contoh: PT Maju Jaya / J&T" required />
 
         <label for="telepon">No. WhatsApp / Telepon *</label>
         <input type="tel" id="telepon" name="No_HP" placeholder="08xxxxxxxxxx" required />
@@ -203,6 +213,7 @@
     function renderActiveVisit(visit) {
       document.getElementById("activeDetails").innerHTML = `
         <strong>ID Tamu:</strong> ${visit.ID_Tamu || "-"}<br>
+        <strong>Kategori:</strong> ${visit.Kategori || "-"}<br>
         <strong>Nama:</strong> ${visit.Nama || "-"}<br>
         <strong>Instansi:</strong> ${visit.Instansi || "-"}<br>
         <strong>Menemui:</strong> ${visit.Menemui || "-"}<br>
@@ -283,6 +294,7 @@
 
         const visitData = {
           ID_Tamu: data.ID_Tamu || data.id_tamu || "-",
+          Kategori: payload.Kategori,
           Nama: payload.Nama,
           Instansi: payload.Instansi,
           Menemui: payload.Menemui,
@@ -322,6 +334,7 @@
         localStorage.removeItem(STORAGE_KEY);
         document.getElementById("doneDetails").innerHTML = `
           <strong>ID Tamu:</strong> ${visit.ID_Tamu}<br>
+          <strong>Kategori:</strong> ${visit.Kategori || "-"}<br>
           <strong>Nama:</strong> ${visit.Nama}<br>
           <strong>Jam Masuk:</strong> ${visit.Jam_Masuk}<br>
           <strong>Jam Keluar:</strong> ${data.Jam_Keluar || new Date().toLocaleTimeString("id-ID")}
