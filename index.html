@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Tamu Digital — PELANGI UV</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f1f5f9; color: #0f172a; }
+    .card {
+      max-width: 440px; margin: 0 auto; background: #fff;
+      padding: 24px; border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    h1 { margin: 0 0 4px; font-size: 20px; text-align: center; color: #1e293b; }
+    p.sub { margin: 0 0 18px; font-size: 13px; text-align: center; color: #64748b; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    button.submit {
+      width: 100%; margin-top: 16px; padding: 13px; border: none;
+      border-radius: 10px; background: #2563eb; color: #fff;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    button.submit.out { background: #d97706; }
+    button:disabled { background: #94a3b8 !important; cursor: not-allowed; }
+    .ticket {
+      display: none; text-align: center; background: #ecfdf5;
+      border: 2px solid #10b981; border-radius: 14px; padding: 20px;
+    }
+    .ticket.out { background: #fffbeb; border-color: #f59e0b; }
+    .ticket h2 { margin: 0 0 6px; color: #047857; font-size: 19px; }
+    .ticket.out h2 { color: #b45309; }
+    .ticket-info { text-align: left; font-size: 14px; margin-top: 12px; line-height: 1.75; color: #064e3b; }
+    .ticket.out .ticket-info { color: #78350f; }
+    .err { color: #dc2626; font-size: 13px; margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 1. VIEW CHECK-IN (HANYA TAMPIL JIKA BELUM CHECK-IN) -->
+    <div id="view-checkin" style="display:none;">
+      <h1>PELANGI UV</h1>
+      <p class="sub">Buku Tamu Digital</p>
+
+      <form id="vmsFormIn">
+        <label>Kategori</label>
+        <select name="kategori" required>
+          <option value="Tamu / Meeting">Tamu / Meeting</option>
+          <option value="Kurir / Pengiriman">Kurir / Pengiriman</option>
+          <option value="Vendor / Teknisi">Vendor / Teknisi</option>
+          <option value="Pelamar Kerja">Pelamar Kerja</option>
+        </select>
+
+        <label>Nama Lengkap</label>
+        <input type="text" name="nama" placeholder="Contoh: Budi Santoso" required />
+
+        <label>Instansi / Perusahaan</label>
+        <input type="text" name="instansi" placeholder="Contoh: PT Maju Jaya / J&T" />
+
+        <label>No. WhatsApp</label>
+        <input type="tel" name="no_wa" placeholder="08xxxxxxxxxx" required />
+
+        <label>PIC / Tujuan Bertemu</label>
+        <input type="text" name="pic" placeholder="Nama staf / bagian yang dituju" required />
+
+        <label>Keperluan</label>
+        <textarea name="keperluan" placeholder="Contoh: Meeting project cetak" required></textarea>
+
+        <button type="submit" class="submit" id="btnIn" style="margin-top:20px;">Check-In Sekarang</button>
+        <div id="errIn" class="err"></div>
+      </form>
+    </div>
+
+    <!-- 2. VIEW CHECK-OUT (HANYA TAMPIL JIKA SUDAH CHECK-IN) -->
+    <div id="view-active" class="ticket">
+      <h2>✓ SEDANG BERKUNJUNG</h2>
+      <p style="margin:0;font-size:13px;color:#065f46;">Tunjukkan ke security. Klik tombol di bawah saat pulang.</p>
+      <div class="ticket-info" id="activeDetails"></div>
+      <button type="button" class="submit out" id="btnOut" onclick="doCheckOut()">Check-Out Sekarang</button>
+      <div id="errOut" class="err"></div>
+    </div>
+
+    <!-- 3. VIEW SELESAI CHECK-OUT -->
+    <div id="view-done" class="ticket out">
+      <h2>✓ CHECK-OUT BERHASIL</h2>
+      <p style="margin:0;font-size:13px;color:#92400e;">Terima kasih atas kunjungan Anda di Pelangi UV</p>
+      <div class="ticket-info" id="doneDetails"></div>
+      <button type="button" class="submit out" onclick="resetToCheckIn()">Kembali ke Awal</button>
+    </div>
+  </div>
+
+  <script>
+    const CHECKIN_URL = "https://n8n.pelangiuv.com/webhook/vms-checkin";
+    const CHECKOUT_URL = "https://n8n.pelangiuv.com/webhook/vms-checkout";
+    const STORAGE_KEY = "pelangi_vms_active_visit";
+
+    function showView(id) {
+      document.getElementById("view-checkin").style.display = id === "checkin" ? "block" : "none";
+      document.getElementById("view-active").style.display = id === "active" ? "block" : "none";
+      document.getElementById("view-done").style.display = id === "done" ? "block" : "none";
+    }
+
+    function renderActiveVisit(visit) {
+      document.getElementById("activeDetails").innerHTML = `
+        <strong>ID Tamu:</strong> ${visit.ID_Tamu || "-"}<br>
+        <strong>Tanggal / Jam:</strong> ${visit.Tanggal || "-"} • ${visit.Jam_Masuk || "-"}<br>
+        <strong>Nama:</strong> ${visit.Nama || "-"}<br>
+        <strong>Kategori:</strong> ${visit.Kategori || "-"}<br>
+        <strong>Instansi:</strong> ${visit.Instansi || "-"}<br>
+        <strong>PIC Tujuan:</strong> ${visit.PIC_Tujuan || "-"}<br>
+        <strong>Keperluan:</strong> ${visit.Keperluan || "-"}
+      `;
+      showView("active");
+    }
+
+    function resetToCheckIn() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("vmsFormIn").reset();
+      showView("checkin");
+    }
+
+    // Cek saat halaman pertama kali dibuka
+    const savedVisit = localStorage.getItem(STORAGE_KEY);
+    if (savedVisit) {
+      try {
+        renderActiveVisit(JSON.parse(savedVisit));
+      } catch {
+        resetToCheckIn();
+      }
+    } else {
+      showView("checkin");
+    }
+
+    // Proses Check-In
+    document.getElementById("vmsFormIn").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnIn");
+      const err = document.getElementById("errIn");
+      btn.disabled = true; btn.textContent = "Mengirim..."; err.textContent = "";
+      const data = Object.fromEntries(new FormData(e.target).entries());
+
+      try {
+        const res = await fetch(CHECKIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error("Status server " + res.status);
+        const result = await res.json();
+
+        const visitData = {
+          ID_Tamu: result.ID_Tamu || "-",
+          Tanggal: result.Tanggal || "-",
+          Jam_Masuk: result.Jam_Masuk || "-",
+          Nama: result.Nama || data.nama,
+          Kategori: result.Kategori || data.kategori,
+          Instansi: result.Instansi || data.instansi || "-",
+          PIC_Tujuan: result.PIC_Tujuan || data.pic,
+          Keperluan: result.Keperluan || data.keperluan
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(visitData));
+        renderActiveVisit(visitData);
+      } catch (error) {
+        err.textContent = "Gagal mengirim data: " + error.message;
+      } finally {
+        btn.disabled = false; btn.textContent = "Check-In Sekarang";
+      }
+    });
+
+    // Proses Check-Out
+    async function doCheckOut() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (!saved.ID_Tamu) return resetToCheckIn();
+
+      const btn = document.getElementById("btnOut");
+      const err = document.getElementById("errOut");
+      btn.disabled = true; btn.textContent = "Memproses..."; err.textContent = "";
+
+      try {
+        const res = await fetch(CHECKOUT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id_tamu: saved.ID_Tamu })
+        });
+        if (!res.ok) throw new Error("Status server " + res.status);
+        const result = await res.json();
+
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("doneDetails").innerHTML = `
+          <strong>ID Tamu:</strong> ${result.ID_Tamu || saved.ID_Tamu}<br>
+          <strong>Nama:</strong> ${saved.Nama || "-"}<br>
+          <strong>Jam Keluar:</strong> ${result.Jam_Keluar || "-"}
+        `;
+        showView("done");
+      } catch (error) {
+        err.textContent = "Gagal check-out: " + error.message;
+        btn.disabled = false; btn.textContent = "Check-Out Sekarang";
+      }
+    }
+  </script>
+</body>
+</html>
