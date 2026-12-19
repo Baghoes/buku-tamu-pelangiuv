@@ -203,6 +203,26 @@
 
     let activeToken = "";
 
+    const kategoriEl = document.getElementById("kategori");
+    const instansiEl = document.getElementById("instansi");
+    const instansiLabel = document.querySelector('label[for="instansi"]');
+
+    function syncKategoriUI() {
+      const isPelamar = kategoriEl.value === "Interview / Pelamar";
+      if (isPelamar) {
+        instansiEl.required = false;
+        instansiEl.placeholder = "Opsional: Pribadi / Asal Kampus";
+        instansiLabel.textContent = "Asal Perusahaan / Instansi (Opsional)";
+      } else {
+        instansiEl.required = true;
+        instansiEl.placeholder = "Contoh: PT Maju Jaya / J&T";
+        instansiLabel.textContent = "Asal Perusahaan / Instansi *";
+      }
+    }
+
+    kategoriEl.addEventListener("change", syncKategoriUI);
+    syncKategoriUI();
+
     function showView(id) {
       ["loading", "checkin", "active", "done", "expired"].forEach(v => {
         const el = document.getElementById("view-" + v);
@@ -277,6 +297,9 @@
       btn.textContent = "Memproses...";
 
       const payload = Object.fromEntries(new FormData(e.target).entries());
+      if (!payload.Instansi || !payload.Instansi.trim()) {
+        payload.Instansi = "Pribadi";
+      }
       payload.token = activeToken;
 
       try {
