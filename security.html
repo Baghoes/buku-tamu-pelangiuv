@@ -254,21 +254,30 @@
     .visitor-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .visitor-card {
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      overflow: hidden;
       background: #FFFFFF;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.1s ease;
+      transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .visitor-card.is-active {
+      border-left: 4px solid #10B981;
+    }
+
+    .visitor-card.is-done {
+      border-left: 4px solid #EF4444;
     }
 
     .visitor-card:hover {
       border-color: var(--navy);
       transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
     }
 
     .vc-top {
@@ -276,7 +285,8 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      padding: 14px 14px 12px;
+      background: #FFFFFF;
     }
 
     .vc-name {
@@ -289,37 +299,43 @@
       font-size: 12.5px;
       color: var(--text-muted);
       font-weight: 500;
+      margin-top: 2px;
     }
 
     .badge {
       font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 9px;
+      font-weight: 800;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      letter-spacing: 0.2px;
     }
 
     .badge-active {
       background: var(--success-bg);
       color: var(--success);
-      border: 1px solid #A7F3D0;
+      border: 1px solid #6EE7B7;
     }
 
     .badge-done {
-      background: #F1F5F9;
-      color: #475569;
-      border: 1px solid #CBD5E1;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FCA5A5;
     }
 
     .vc-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       font-size: 12px;
-      color: #475569;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      color: #334155;
+      padding: 10px 14px;
+      background: #F1F5F9;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .vc-meta strong {
+      color: #0F172A;
     }
 
     .empty {
@@ -645,7 +661,6 @@
         if (!res.ok) throw new Error("Gagal mengambil data");
         const data = await res.json();
         allVisitors = Array.isArray(data) ? data : (data.items || data.data || []);
-        // Balik urutan agar tamu terbaru tampil di atas
         allVisitors.reverse();
 
         document.getElementById("statActive").textContent = allVisitors.filter(isActive).length;
@@ -690,7 +705,7 @@
         const active = isActive(v);
         const hasPhoto = v.Foto_Kendaraan && v.Foto_Kendaraan !== "-";
         return `
-          <div class="visitor-card" onclick="openDetail(window._filteredVisitors[${idx}])">
+          <div class="visitor-card ${active ? "is-active" : "is-done"}" onclick="openDetail(window._filteredVisitors[${idx}])">
             <div class="vc-top">
               <div>
                 <div class="vc-name">${v.Nama || "-"}</div>
