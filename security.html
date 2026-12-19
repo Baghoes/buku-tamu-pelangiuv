@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pos Security — Buku Tamu Pelangi UV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1E3A8A;
+      --navy-dark: #172554;
+      --navy-soft: #EFF6FF;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.35), transparent 45%),
+        linear-gradient(160deg, #0F172A 0%, #1E3A8A 55%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .brand-bar {
+      height: 5px;
+      background: linear-gradient(90deg, #DC2626 0%, #FACC15 35%, #16A34A 68%, #1E3A8A 100%);
+    }
+
+    .body {
+      padding: 22px 20px 24px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .header-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { background: #E2E8F0; }
+
+    .btn-logout {
+      border-color: #FECACA;
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* PIN GATE */
+    #pinGate {
+      text-align: center;
+      padding: 28px 12px 20px;
+    }
+
+    #pinGate img {
+      max-width: 170px;
+      margin-bottom: 12px;
+    }
+
+    #pinGate h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    #pinGate p {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .pin-input {
+      width: 180px;
+      margin: 0 auto 14px;
+      display: block;
+      padding: 13px;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 10px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: #F8FAFC;
+    }
+
+    .pin-input:focus {
+      border-color: var(--navy);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, #2563EB 100%);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* STATS & CONTROLS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .filter-select {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      background: #F8FAFC;
+    }
+
+    .search-input { flex: 1; min-width: 180px; }
+    .filter-select { min-width: 150px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* LIST TAMU */
+    .visitor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .visitor-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .visitor-card:hover {
+      border-color: var(--navy);
+      transform: translateY(-1px);
+    }
+
+    .vc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .vc-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .vc-instansi {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #A7F3D0;
+    }
+
+    .badge-done {
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+    }
+
+    .vc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 14px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: #F8FAFC;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    /* MODAL DETAIL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: #F1F5F9;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .detail-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .d-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #E2E8F0;
+    }
+
+    .d-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .d-row:first-child { padding-top: 0; }
+    .d-label { color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+    .d-val { color: var(--text); font-weight: 700; text-align: right; word-break: break-word; }
+
+    .photo-section {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      background: #F8FAFC;
+    }
+
+    .photo-preview {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      margin-left: auto;
+      margin-right: auto;
+      border: 1px solid var(--border);
+    }
+
+    .btn-photo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--navy-soft);
+      color: var(--navy);
+      border: 1.5px solid #BFDBFE;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-wa {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #ECFDF5;
+      color: #059669;
+      border: 1.5px solid #A7F3D0;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-checkout:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .err {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px;
+      color: #94A3B8;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand-bar"></div>
+    <div class="body">
+
+      <!-- 1. GERBANG PIN SECURITY -->
+      <div id="pinGate">
+        <img src="NotifAI.png" alt="Pelangi UV Logo" />
+        <h2>Akses Pos Security</h2>
+        <p>Masukkan PIN 4 digit untuk membuka daftar tamu live.</p>
+        <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+        <button class="btn-primary" onclick="checkPin()">Masuk</button>
+        <div id="pinErr" class="err"></div>
+      </div>
+
+      <!-- 2. DASHBOARD SECURITY -->
+      <div id="dashboard" style="display:none;">
+        <div class="header">
+          <div class="header-left">
+            <img src="NotifAI.png" alt="Pelangi UV" />
+            <div class="header-title">
+              <h1>POS SECURITY</h1>
+              <p>Monitoring Tamu Live • Pelangi UV</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-sm" onclick="loadVisitors()">↻ Refresh</button>
+            <button class="btn-sm btn-logout" onclick="logoutPin()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Sedang Berkunjung</div>
+            <div class="stat-val" id="statActive">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Kunjungan (Data)</div>
+            <div class="stat-val" id="statTotal">0</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" id="tabActive" onclick="setTab('active')">Sedang Berkunjung</button>
+          <button class="tab-btn" id="tabDone" onclick="setTab('done')">Sudah Check-Out</button>
+        </div>
+
+        <div class="controls">
+          <input type="text" id="searchBox" class="search-input" placeholder="Cari nama, instansi, atau ID..." oninput="renderList()" />
+          <select id="filterKategori" class="filter-select" onchange="renderList()">
+            <option value="">Semua Kategori</option>
+            <option value="Tamu / Meeting">Tamu / Meeting</option>
+            <option value="Vendor / Supplier">Vendor / Supplier</option>
+            <option value="Kurir / Ekspedisi">Kurir / Ekspedisi</option>
+            <option value="Interview / Pelamar">Interview / Pelamar</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div id="visitorList" class="visitor-list">
+          <div class="empty">Memuat data tamu...</div>
+        </div>
+
+        <div class="footer-note">© 2026 Pelangi UV — Security Panel • Auto-refresh 30 detik</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL TAMU -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target === this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detail Tamu</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+
+      <div class="detail-box" id="modalDetails"></div>
+
+      <a id="btnWA" class="btn-wa" href="#" target="_blank" style="display:none;">💬 Hubungi via WhatsApp</a>
+
+      <!-- UPLOAD FOTO PLAT / KENDARAAN -->
+      <div class="photo-section">
+        <label for="cameraInput" class="btn-photo">📷 Ambil Foto Plat / Kendaraan</label>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)" />
+        <img id="photoPreview" class="photo-preview" alt="Foto Kendaraan" />
+        <div id="photoStatus" style="font-size:12px;color:#64748B;margin-top:8px;"></div>
+      </div>
+
+      <button id="btnManualOut" class="btn-checkout" onclick="doManualCheckOut()">Check-Out Manual</button>
+      <div id="modalErr" class="err"></div>
+    </div>
+  </div>
+
+  <script>
+    const SECURITY_PIN = "6060"; // GOGO
+    const AUTH_KEY     = "pelangi_vms_sec_auth";
+
+    const LIST_URL     = "https://n8n.pelangiuv.com/webhook/vms-list";
+    const PHOTO_URL    = "https://n8n.pelangiuv.com/webhook/vms-photo";
+    const CHECKOUT_URL = "https://n8n.pelangiuv.com/webhook/vms-checkout";
+
+    let allVisitors = [];
+    let currentTab  = "active";
+    let selectedVisitor = null;
+    let refreshTimer = null;
+
+    // --- PIN LOGIC ---
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === SECURITY_PIN) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        showDashboard();
+      } else {
+        document.getElementById("pinErr").textContent = "PIN salah. Silakan coba lagi.";
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+
+    function logoutPin() {
+      sessionStorage.removeItem(AUTH_KEY);
+      if (refreshTimer) clearInterval(refreshTimer);
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("pinGate").style.display = "block";
+      document.getElementById("pinInput").value = "";
+    }
+
+    function showDashboard() {
+      document.getElementById("pinGate").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      loadVisitors();
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(loadVisitors, 30000);
+    }
+
+    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+      showDashboard();
+    }
+
+    // --- DATA LOGIC ---
+    function isActive(v) {
+      const out = (v.Jam_Keluar || "").toString().trim();
+      return !out || out === "-";
+    }
+
+    async function loadVisitors() {
+      try {
+        const res = await fetch(LIST_URL, { method: "GET" });
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        const data = await res.json();
+        allVisitors = Array.isArray(data) ? data : (data.items || data.data || []);
+        // Balik urutan agar tamu terbaru tampil di atas
+        allVisitors.reverse();
+
+        document.getElementById("statActive").textContent = allVisitors.filter(isActive).length;
+        document.getElementById("statTotal").textContent  = allVisitors.length;
+        renderList();
+      } catch (err) {
+        document.getElementById("visitorList").innerHTML =
+          `<div class="empty">Gagal memuat data dari server n8n.<br><small>Pastikan webhook <strong>vms-list</strong> sudah aktif.</small></div>`;
+      }
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabActive").classList.toggle("active", tab === "active");
+      document.getElementById("tabDone").classList.toggle("active", tab === "done");
+      renderList();
+    }
+
+    function renderList() {
+      const q   = document.getElementById("searchBox").value.trim().toLowerCase();
+      const kat = document.getElementById("filterKategori").value;
+
+      const filtered = allVisitors.filter(v => {
+        if (currentTab === "active" && !isActive(v)) return false;
+        if (currentTab === "done" && isActive(v)) return false;
+        if (kat && (v.Kategori || "") !== kat) return false;
+        if (q) {
+          const hay = `${v.ID_Tamu || ""} ${v.Nama || ""} ${v.Instansi || ""} ${v.PIC_Tujuan || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("visitorList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">${currentTab === "active" ? "Tidak ada tamu yang sedang berkunjung saat ini." : "Belum ada data tamu yang check-out."}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(v => {
+        const active = isActive(v);
+        const hasPhoto = v.Foto_Kendaraan && v.Foto_Kendaraan !== "-";
+        return `
+          <div class="visitor-card" onclick='openDetail(${JSON.stringify(v).replace(/'/g, "&#39;")})'>
+            <div class="vc-top">
+              <div>
+                <div class="vc-name">${v.Nama || "-"}</div>
+                <div class="vc-instansi">${v.Instansi || "Pribadi"} • ${v.Kategori || "-"}</div>
+              </div>
+              <span class="badge ${active ? "badge-active" : "badge-done"}">
+                ${active ? "AKTIF" : "PULANG " + v.Jam_Keluar}
+              </span>
+            </div>
+            <div class="vc-meta">
+              <span><strong>ID:</strong> ${v.ID_Tamu || "-"}</span>
+              <span><strong>Masuk:</strong> ${v.Jam_Masuk || "-"}</span>
+              <span><strong>PIC:</strong> ${v.PIC_Tujuan || "-"}</span>
+              ${hasPhoto ? `<span>📷 Ada Foto</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- DETAIL MODAL ---
+    function dRow(label, val) {
+      return `<div class="d-row"><span class="d-label">${label}</span><span class="d-val">${val || "-"}</span></div>`;
+    }
+
+    function openDetail(v) {
+      selectedVisitor = v;
+      document.getElementById("modalTitle").textContent = `${v.ID_Tamu || ""} — ${v.Nama || ""}`;
+      document.getElementById("modalErr").textContent = "";
+      document.getElementById("photoStatus").textContent = "";
+
+      document.getElementById("modalDetails").innerHTML =
+        dRow("Tanggal", v.Tanggal) +
+        dRow("Kategori", v.Kategori) +
+        dRow("Nama", v.Nama) +
+        dRow("Instansi", v.Instansi) +
+        dRow("No. WA", v.No_WA) +
+        dRow("Menemui (PIC)", v.PIC_Tujuan) +
+        dRow("Keperluan", v.Keperluan) +
+        dRow("Jam Masuk", v.Jam_Masuk) +
+        dRow("Jam Keluar", v.Jam_Keluar);
+
+      // Tombol WhatsApp
+      const waBtn = document.getElementById("btnWA");
+      const rawWa = (v.No_WA || "").replace(/[^0-9]/g, "");
+      if (rawWa.length >= 8) {
+        const intlWa = rawWa.startsWith("0") ? "62" + rawWa.slice(1) : rawWa;
+        waBtn.href = `https://wa.me/${intlWa}`;
+        waBtn.style.display = "block";
+      } else {
+        waBtn.style.display = "none";
+      }
+
+      // Preview Foto jika sudah ada
+      const preview = document.getElementById("photoPreview");
+      if (v.Foto_Kendaraan && v.Foto_Kendaraan.startsWith("http")) {
+        preview.src = v.Foto_Kendaraan;
+        preview.style.display = "block";
+        document.getElementById("photoStatus").textContent = "Foto kendaraan tersimpan.";
+      } else {
+        preview.style.display = "none";
+      }
+
+      // Tombol Check-Out Manual hanya tampil jika masih aktif
+      document.getElementById("btnManualOut").style.display = isActive(v) ? "block" : "none";
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("open");
+      selectedVisitor = null;
+    }
+
+    // --- KOMPRES & UPLOAD FOTO KENDARAAN ---
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !selectedVisitor) return;
+
+      const status = document.getElementById("photoStatus");
+      status.textContent = "Mengompres & mengunggah foto...";
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = async function() {
+          const maxW = 1024;
+          let w = img.width, h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+
+          const preview = document.getElementById("photoPreview");
+          preview.src = dataUrl;
+          preview.style.display = "block";
+
+          try {
+            const res = await fetch(PHOTO_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ID_Tamu: selectedVisitor.ID_Tamu,
+                filename: `${selectedVisitor.ID_Tamu}_kendaraan.jpg`,
+                imageBase64: dataUrl.split(",")[1]
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error) throw new Error(data.error || "Upload gagal");
+
+            status.textContent = "✓ Foto berhasil disimpan ke Google Drive & Log_Tamu!";
+            selectedVisitor.Foto_Kendaraan = data.url || data.Foto_Kendaraan || dataUrl;
+            loadVisitors();
+          } catch (err) {
+            status.textContent = "Gagal upload foto. Pastikan webhook vms-photo sudah aktif.";
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- CHECK-OUT MANUAL ---
+    async function doManualCheckOut() {
+      if (!selectedVisitor) return;
+      const btn = document.getElementById("btnManualOut");
+      const err = document.getElementById("modalErr");
+      err.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Memproses Check-Out...";
+
+      try {
+        const res = await fetch(CHECKOUT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ID_Tamu: selectedVisitor.ID_Tamu })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Gagal check-out");
+
+        closeModal();
+        loadVisitors();
+      } catch (e) {
+        err.textContent = "Gagal check-out manual. Silakan coba lagi.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Check-Out Manual";
+      }
+    }
+  </script>
+</body>
+</html>
