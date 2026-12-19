@@ -595,6 +595,7 @@
     let currentTab  = "active";
     let selectedVisitor = null;
     let refreshTimer = null;
+    window._filteredVisitors = [];
 
     // --- PIN LOGIC ---
     function checkPin() {
@@ -684,11 +685,12 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(v => {
+      window._filteredVisitors = filtered;
+      listEl.innerHTML = filtered.map((v, idx) => {
         const active = isActive(v);
         const hasPhoto = v.Foto_Kendaraan && v.Foto_Kendaraan !== "-";
         return `
-          <div class="visitor-card" onclick='openDetail(${JSON.stringify(v).replace(/'/g, "&#39;")})'>
+          <div class="visitor-card" onclick="openDetail(window._filteredVisitors[${idx}])">
             <div class="vc-top">
               <div>
                 <div class="vc-name">${v.Nama || "-"}</div>
@@ -715,6 +717,7 @@
     }
 
     function openDetail(v) {
+      if (!v) return;
       selectedVisitor = v;
       document.getElementById("modalTitle").textContent = `${v.ID_Tamu || ""} — ${v.Nama || ""}`;
       document.getElementById("modalErr").textContent = "";
@@ -744,7 +747,7 @@
 
       // Preview Foto jika sudah ada
       const preview = document.getElementById("photoPreview");
-      if (v.Foto_Kendaraan && v.Foto_Kendaraan.startsWith("http")) {
+      if (v.Foto_Kendaraan && String(v.Foto_Kendaraan).startsWith("http")) {
         preview.src = v.Foto_Kendaraan;
         preview.style.display = "block";
         document.getElementById("photoStatus").textContent = "Foto kendaraan tersimpan.";
