@@ -733,7 +733,7 @@
 
       // Tombol WhatsApp
       const waBtn = document.getElementById("btnWA");
-      const rawWa = (v.No_WA || "").replace(/[^0-9]/g, "");
+      const rawWa = String(v.No_WA || "").replace(/[^0-9]/g, "");
       if (rawWa.length >= 8) {
         const intlWa = rawWa.startsWith("0") ? "62" + rawWa.slice(1) : rawWa;
         waBtn.href = `https://wa.me/${intlWa}`;
