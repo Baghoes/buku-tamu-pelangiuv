@@ -738,7 +738,12 @@
       const waBtn = document.getElementById("btnWA");
       const rawWa = String(v.No_WA || "").replace(/[^0-9]/g, "");
       if (rawWa.length >= 8) {
-        const intlWa = rawWa.startsWith("0") ? "62" + rawWa.slice(1) : rawWa;
+        let intlWa = rawWa;
+        if (intlWa.startsWith("0")) {
+          intlWa = "62" + intlWa.slice(1);
+        } else if (intlWa.startsWith("8")) {
+          intlWa = "62" + intlWa;
+        }
         waBtn.href = `https://wa.me/${intlWa}`;
         waBtn.style.display = "block";
       } else {
