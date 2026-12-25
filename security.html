@@ -485,6 +485,36 @@
       margin-bottom: 10px;
     }
 
+    /* CATATAN SECURITY */
+    .note-box {
+      margin-bottom: 12px;
+    }
+
+    .note-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 64px;
+      outline: none;
+      background: #F8FAFC;
+    }
+
+    .note-input:focus {
+      border-color: var(--navy);
+      background: #FFFFFF;
+    }
+
     .btn-checkout {
       width: 100%;
       padding: 13px;
@@ -605,6 +635,12 @@
         <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)" />
         <img id="photoPreview" class="photo-preview" alt="Foto Kendaraan" />
         <div id="photoStatus" style="font-size:12px;color:#64748B;margin-top:8px;"></div>
+      </div>
+
+      <!-- CATATAN SECURITY (OPSIONAL) -->
+      <div class="note-box" id="noteBox">
+        <label for="catatanInput">Catatan Security (Opsional)</label>
+        <textarea id="catatanInput" class="note-input" placeholder="Misal: Plat L 1234 AB, titip paket di pos, tamu lupa checkout..."></textarea>
       </div>
 
       <button id="btnManualOut" class="btn-checkout" onclick="doManualCheckOut()">Check-Out Manual</button>
@@ -827,6 +863,7 @@
 
       if (v.PIC_Foto) detailHtml += dRow("PIC Foto", v.PIC_Foto);
       if (v.PIC_Checkout) detailHtml += dRow("PIC Check-Out", v.PIC_Checkout);
+      if (v.Catatan) detailHtml += dRow("Catatan", v.Catatan);
       document.getElementById("modalDetails").innerHTML = detailHtml;
 
       // Tombol WhatsApp
@@ -860,8 +897,12 @@
         btnPhotoLabel.textContent = "📷 Ambil Foto Plat / Kendaraan";
       }
 
-      // Tombol Check-Out Manual hanya tampil jika masih aktif
-      document.getElementById("btnManualOut").style.display = isActive(v) ? "block" : "none";
+      // Kotak Catatan & Tombol Check-Out Manual hanya tampil jika masih aktif
+      const active = isActive(v);
+      document.getElementById("catatanInput").value = v.Catatan || "";
+      document.getElementById("noteBox").style.display = active ? "block" : "none";
+      document.getElementById("btnManualOut").style.display = active ? "block" : "none";
+
       document.getElementById("detailModal").classList.add("open");
     }
 
@@ -961,7 +1002,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ID_Tamu: selectedVisitor.ID_Tamu,
-            petugas: session.name
+            petugas: session.name,
+            catatan: document.getElementById("catatanInput").value.trim()
           })
         });
         const data = await res.json();
