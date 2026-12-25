@@ -96,6 +96,18 @@
       font-weight: 500;
     }
 
+    .officer-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--navy-soft);
+      border: 1px solid #BFDBFE;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -514,8 +526,8 @@
       <div id="pinGate">
         <img src="NotifAI.png" alt="Pelangi UV Logo" />
         <h2>Akses Security</h2>
-        <p>Masukkan PIN 4 digit untuk membuka daftar tamu live.</p>
-        <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+        <p>Masukkan PIN petugas (3 digit) untuk membuka daftar tamu live.</p>
+        <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="•••" />
         <button class="btn-primary" onclick="checkPin()">Masuk</button>
         <div id="pinErr" class="err"></div>
       </div>
@@ -528,6 +540,7 @@
             <div class="header-title">
               <h1>SECURITY TEAM</h1>
               <p>Monitoring Tamu Live • Pelangi UV</p>
+              <span class="officer-badge" id="activeOfficer">Petugas: -</span>
             </div>
           </div>
           <div class="header-actions">
@@ -568,7 +581,7 @@
           <div class="empty">Memuat data tamu...</div>
         </div>
 
-        <div class="footer-note">© 2026 Pelangi UV — Security Panel • Auto-refresh 30 detik</div>
+        <div class="footer-note">© 2026 Pelangi UV — Security Panel • Auto-refresh 30 detik • Sesi 1 Jam</div>
       </div>
 
     </div>
@@ -588,7 +601,7 @@
 
       <!-- UPLOAD FOTO PLAT / KENDARAAN -->
       <div class="photo-section">
-        <label for="cameraInput" class="btn-photo">📷 Ambil Foto Plat / Kendaraan</label>
+        <label for="cameraInput" class="btn-photo" id="btnPhotoLabel">📷 Ambil Foto Plat / Kendaraan</label>
         <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)" />
         <img id="photoPreview" class="photo-preview" alt="Foto Kendaraan" />
         <div id="photoStatus" style="font-size:12px;color:#64748B;margin-top:8px;"></div>
@@ -600,8 +613,17 @@
   </div>
 
   <script>
-    const SECURITY_PIN = "6060"; // GOGO
-    const AUTH_KEY     = "pelangi_vms_sec_auth";
+    // === 1. DAFTAR PIN & NAMA SECURITY ===
+    const SECURITY_USERS = {
+      "558": "Agasnavy Saputra",
+      "555": "Arohim",
+      "554": "Selamethariyanto",
+      "560": "Siswadi",
+      "557": "Suradi"
+    };
+
+    const SESSION_KEY         = "pelangi_vms_sec_session";
+    const SESSION_DURATION_MS = 60 * 60 * 1000; // 1 Jam (ubah ke 2 * 60 * 60 * 1000 untuk 2 jam)
 
     const LIST_URL     = "https://n8n.pelangiuv.com/webhook/vms-list";
     const PHOTO_URL    = "https://n8n.pelangiuv.com/webhook/vms-photo";
@@ -611,16 +633,48 @@
     let currentTab  = "active";
     let selectedVisitor = null;
     let refreshTimer = null;
+    let sessionWatchTimer = null;
     window._filteredVisitors = [];
 
-    // --- PIN LOGIC ---
+    // --- SESSION & PIN LOGIC ---
+    function saveSession(name, pin) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        name,
+        pin,
+        expiresAt: Date.now() + SESSION_DURATION_MS
+      }));
+    }
+
+    function getSession() {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (!data || !data.name || Date.now() > data.expiresAt) {
+          localStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return data;
+      } catch {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+    }
+
+    function refreshSession() {
+      const s = getSession();
+      if (s) saveSession(s.name, s.pin);
+    }
+
     function checkPin() {
       const val = document.getElementById("pinInput").value.trim();
-      if (val === SECURITY_PIN) {
-        sessionStorage.setItem(AUTH_KEY, "1");
+      const nama = SECURITY_USERS[val];
+      if (nama) {
+        document.getElementById("pinErr").textContent = "";
+        saveSession(nama, val);
         showDashboard();
       } else {
-        document.getElementById("pinErr").textContent = "PIN salah. Silakan coba lagi.";
+        document.getElementById("pinErr").textContent = "PIN tidak dikenali. Silakan coba lagi.";
         document.getElementById("pinInput").value = "";
       }
     }
@@ -629,23 +683,40 @@
       if (e.key === "Enter") checkPin();
     });
 
-    function logoutPin() {
-      sessionStorage.removeItem(AUTH_KEY);
+    function logoutPin(expiredMsg = false) {
+      localStorage.removeItem(SESSION_KEY);
       if (refreshTimer) clearInterval(refreshTimer);
+      if (sessionWatchTimer) clearInterval(sessionWatchTimer);
+      closeModal();
       document.getElementById("dashboard").style.display = "none";
       document.getElementById("pinGate").style.display = "block";
       document.getElementById("pinInput").value = "";
+      document.getElementById("pinErr").textContent = expiredMsg
+        ? "Sesi login (1 jam) telah berakhir. Silakan masukkan PIN kembali."
+        : "";
     }
 
     function showDashboard() {
+      const session = getSession();
+      if (!session) return logoutPin(false);
+
+      document.getElementById("activeOfficer").textContent = `Petugas: ${session.name}`;
       document.getElementById("pinGate").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
+
       loadVisitors();
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(loadVisitors, 30000);
+
+      // Cek masa berlaku sesi tiap 1 menit
+      if (sessionWatchTimer) clearInterval(sessionWatchTimer);
+      sessionWatchTimer = setInterval(() => {
+        if (!getSession()) logoutPin(true);
+      }, 60000);
     }
 
-    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+    // Auto-login jika sesi masih berlaku (< 1 jam)
+    if (getSession()) {
       showDashboard();
     }
 
@@ -656,6 +727,7 @@
     }
 
     async function loadVisitors() {
+      if (!getSession()) return logoutPin(true);
       try {
         const res = await fetch(LIST_URL, { method: "GET" });
         if (!res.ok) throw new Error("Gagal mengambil data");
@@ -720,6 +792,7 @@
               <span><strong>Masuk:</strong> ${v.Jam_Masuk || "-"}</span>
               <span><strong>PIC:</strong> ${v.PIC_Tujuan || "-"}</span>
               ${hasPhoto ? `<span>📷 Ada Foto</span>` : ""}
+              ${!active && v.PIC_Checkout ? `<span><strong>Out:</strong> ${v.PIC_Checkout}</span>` : ""}
             </div>
           </div>
         `;
@@ -733,12 +806,15 @@
 
     function openDetail(v) {
       if (!v) return;
+      if (!getSession()) return logoutPin(true);
+      refreshSession();
+
       selectedVisitor = v;
       document.getElementById("modalTitle").textContent = `${v.ID_Tamu || ""} — ${v.Nama || ""}`;
       document.getElementById("modalErr").textContent = "";
       document.getElementById("photoStatus").textContent = "";
 
-      document.getElementById("modalDetails").innerHTML =
+      let detailHtml =
         dRow("Tanggal", v.Tanggal) +
         dRow("Kategori", v.Kategori) +
         dRow("Nama", v.Nama) +
@@ -748,6 +824,10 @@
         dRow("Keperluan", v.Keperluan) +
         dRow("Jam Masuk", v.Jam_Masuk) +
         dRow("Jam Keluar", v.Jam_Keluar);
+
+      if (v.PIC_Foto) detailHtml += dRow("PIC Foto", v.PIC_Foto);
+      if (v.PIC_Checkout) detailHtml += dRow("PIC Check-Out", v.PIC_Checkout);
+      document.getElementById("modalDetails").innerHTML = detailHtml;
 
       // Tombol WhatsApp
       const waBtn = document.getElementById("btnWA");
@@ -765,14 +845,19 @@
         waBtn.style.display = "none";
       }
 
-      // Preview Foto jika sudah ada
+      // Preview Foto & info petugas
       const preview = document.getElementById("photoPreview");
+      const btnPhotoLabel = document.getElementById("btnPhotoLabel");
       if (v.Foto_Kendaraan && String(v.Foto_Kendaraan).startsWith("http")) {
         preview.src = v.Foto_Kendaraan;
         preview.style.display = "block";
-        document.getElementById("photoStatus").textContent = "Foto kendaraan tersimpan.";
+        btnPhotoLabel.textContent = "🔄 Ganti / Foto Ulang";
+        document.getElementById("photoStatus").textContent = v.PIC_Foto
+          ? `Sudah difoto oleh ${v.PIC_Foto}.`
+          : "Foto kendaraan tersimpan.";
       } else {
         preview.style.display = "none";
+        btnPhotoLabel.textContent = "📷 Ambil Foto Plat / Kendaraan";
       }
 
       // Tombol Check-Out Manual hanya tampil jika masih aktif
@@ -789,6 +874,19 @@
     function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file || !selectedVisitor) return;
+
+      const session = getSession();
+      if (!session) return logoutPin(true);
+      refreshSession();
+
+      // Konfirmasi jika foto sudah ada sebelumnya
+      if (selectedVisitor.Foto_Kendaraan && String(selectedVisitor.Foto_Kendaraan).startsWith("http")) {
+        const who = selectedVisitor.PIC_Foto ? ` oleh ${selectedVisitor.PIC_Foto}` : "";
+        if (!confirm(`Kendaraan ini sudah pernah difoto${who}. Yakin ingin mengganti dengan foto baru?`)) {
+          e.target.value = "";
+          return;
+        }
+      }
 
       const status = document.getElementById("photoStatus");
       status.textContent = "Mengompres & mengunggah foto...";
@@ -820,17 +918,22 @@
               body: JSON.stringify({
                 ID_Tamu: selectedVisitor.ID_Tamu,
                 filename: `${selectedVisitor.ID_Tamu}_kendaraan.jpg`,
-                imageBase64: dataUrl.split(",")[1]
+                imageBase64: dataUrl.split(",")[1],
+                petugas: session.name
               })
             });
             const data = await res.json();
             if (!res.ok || data.error) throw new Error(data.error || "Upload gagal");
 
-            status.textContent = "✓ Foto berhasil disimpan ke Google Drive & Log_Tamu!";
+            status.textContent = `✓ Foto berhasil disimpan (oleh ${session.name})!`;
             selectedVisitor.Foto_Kendaraan = data.url || data.Foto_Kendaraan || dataUrl;
+            selectedVisitor.PIC_Foto = session.name;
+            document.getElementById("btnPhotoLabel").textContent = "🔄 Ganti / Foto Ulang";
             loadVisitors();
           } catch (err) {
             status.textContent = "Gagal upload foto. Pastikan webhook vms-photo sudah aktif.";
+          } finally {
+            e.target.value = "";
           }
         };
         img.src = ev.target.result;
@@ -841,6 +944,11 @@
     // --- CHECK-OUT MANUAL ---
     async function doManualCheckOut() {
       if (!selectedVisitor) return;
+
+      const session = getSession();
+      if (!session) return logoutPin(true);
+      refreshSession();
+
       const btn = document.getElementById("btnManualOut");
       const err = document.getElementById("modalErr");
       err.textContent = "";
@@ -851,9 +959,21 @@
         const res = await fetch(CHECKOUT_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ID_Tamu: selectedVisitor.ID_Tamu })
+          body: JSON.stringify({
+            ID_Tamu: selectedVisitor.ID_Tamu,
+            petugas: session.name
+          })
         });
         const data = await res.json();
+
+        // Jika sudah di-checkout petugas lain
+        if (data.status === "already_checked_out") {
+          alert(data.message || "Tamu sudah dibantu Check-Out oleh petugas lain.");
+          closeModal();
+          loadVisitors();
+          return;
+        }
+
         if (!res.ok || data.error) throw new Error(data.error || "Gagal check-out");
 
         closeModal();
