@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Buku Tamu Digital — Pelangi UV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,17 +38,17 @@
     }
 
     body {
-  margin: 0;
-  padding: 24px 16px 40px;
-  background:
-    radial-gradient(circle at top right, rgba(37, 99, 235, 0.35), transparent 45%),
-    linear-gradient(160deg, #0F172A 0%, #1E3A8A 55%, #172554 100%);
-  color: var(--text);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 100vh;
-}
+      margin: 0;
+      padding: 24px 16px 40px;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.35), transparent 45%),
+        linear-gradient(160deg, #0F172A 0%, #1E3A8A 55%, #172554 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
 
     .card {
       width: 100%;
@@ -615,6 +618,8 @@
         if (!res.ok || data.error) throw new Error(data.error || "Gagal check-out");
 
         localStorage.removeItem(STORAGE_KEY);
+        window.history.replaceState({}, document.title, window.location.pathname);
+
         document.getElementById("doneDetails").innerHTML =
           rowHTML("ID Tamu", visit.ID_Tamu) +
           rowHTML("Kategori", visit.Kategori) +
